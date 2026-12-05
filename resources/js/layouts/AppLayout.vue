@@ -53,6 +53,10 @@ const sidebarOpen = ref(false);
                         <span v-else class="font-medium text-zinc-900">{{ item.title }}</span>
                     </template>
                 </nav>
+
+                <div v-if="$slots['header-actions']" class="ml-auto flex items-center gap-2">
+                    <slot name="header-actions" />
+                </div>
             </header>
 
             <main class="flex-1 p-4 lg:p-6">

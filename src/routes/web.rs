@@ -1,11 +1,14 @@
 use laravel::auth::{Authenticate, RedirectIfAuthenticated};
 use laravel::prelude::*;
 
-use crate::http::handlers::{auth, dashboard, welcome};
+use crate::http::handlers::{auth, countries, dashboard, welcome};
 
 pub fn routes(route: &mut Router) {
     route.get("/", welcome::show);
 
+    /* 
+    * authentication 
+    */
     route.middleware(RedirectIfAuthenticated).group(|route| {
         route.get("/login", auth::show_login);
         route.post("/login", auth::login);
@@ -15,6 +18,15 @@ pub fn routes(route: &mut Router) {
 
     route.middleware(Authenticate).group(|route| {
         route.get("/dashboard", dashboard::show);
+
+        /* 
+        * countires 
+        */
+        route.prefix("/countries").group(|route| {
+            route.get("/", countries::index);
+            route.post("/", countries::store);
+        });
+
         route.post("/logout", auth::logout);
     });
 

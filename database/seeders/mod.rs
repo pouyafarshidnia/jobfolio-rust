@@ -1,3 +1,5 @@
+pub mod country;
+
 use laravel::db::seeder;
 use laravel::model::create;
 
@@ -12,6 +14,8 @@ pub async fn database() -> laravel::Result<()> {
         email: "test@example.com",
     })
     .await?;
+
+    country::country().await?;
 
     Ok(())
 }
