@@ -1,0 +1,158 @@
+<script setup lang="ts">
+import { Link, usePage } from '@inertiajs/vue3';
+import { computed } from 'vue';
+
+import laravel from '../../images/laravel.svg';
+import type { NavItem, SharedProps } from '../types';
+
+defineProps<{
+    open: boolean;
+}>();
+
+const emit = defineEmits<{
+    close: [];
+}>();
+
+const page = usePage<SharedProps>();
+const appName = computed(() => page.props.name || 'Laravel');
+const user = computed(() => page.props.auth?.user ?? null);
+
+const mainNavItems: NavItem[] = [
+    {
+        title: 'Dashboard',
+        href: '/dashboard',
+    },
+];
+
+const userInitials = computed(() => {
+    const name = user.value?.name?.trim();
+    if (!name) return '?';
+    return name
+        .split(/\s+/)
+        .slice(0, 2)
+        .map((part) => part[0]?.toUpperCase() ?? '')
+        .join('');
+});
+
+function isActive(href: string): boolean {
+    return page.url === href || page.url.startsWith(`${href}/`);
+}
+</script>
+
+<template>
+    <div v-if="open" class="fixed inset-0 z-30 bg-zinc-950/30 backdrop-blur-[1px] lg:hidden" @click="emit('close')" />
+
+    <aside
+        :class="[
+            'fixed inset-y-0 left-0 z-40 flex w-64 shrink-0 flex-col border-r border-zinc-200 bg-zinc-50/95 backdrop-blur-md transition-transform duration-200 lg:static lg:translate-x-0',
+            open ? 'translate-x-0' : '-translate-x-full',
+        ]"
+    >
+        <div class="flex h-14 items-center justify-between border-b border-zinc-200/80 px-4">
+            <Link
+                href="/dashboard"
+                class="flex items-center gap-2.5 text-sm font-semibold text-zinc-900"
+                @click="emit('close')"
+            >
+                <span class="flex size-8 items-center justify-center rounded-lg bg-zinc-900 p-1.5">
+                    <img :src="laravel" alt="Laravel" class="size-full brightness-0 invert" />
+                </span>
+                <span class="truncate">{{ appName }}</span>
+            </Link>
+
+            <button
+                type="button"
+                class="rounded-md p-1.5 text-zinc-500 hover:bg-zinc-200/60 hover:text-zinc-900 lg:hidden"
+                aria-label="Close sidebar"
+                @click="emit('close')"
+            >
+                <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+                </svg>
+            </button>
+        </div>
+
+        <nav class="flex-1 overflow-y-auto px-3 py-4">
+            <p class="px-2.5 pb-2 text-[11px] font-medium uppercase tracking-wider text-zinc-400">Platform</p>
+            <ul class="flex flex-col gap-1">
+                <li v-for="item in mainNavItems" :key="item.href">
+                    <Link
+                        :href="item.href"
+                        :class="[
+                            'flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium transition',
+                            isActive(item.href)
+                                ? 'bg-zinc-900 text-white shadow-xs'
+                                : 'text-zinc-600 hover:bg-zinc-200/70 hover:text-zinc-900',
+                        ]"
+                        @click="emit('close')"
+                    >
+                        <svg
+                            class="size-4 shrink-0"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.8"
+                        >
+                            <rect x="3" y="3" width="7" height="9" rx="1.5" />
+                            <rect x="14" y="3" width="7" height="5" rx="1.5" />
+                            <rect x="14" y="12" width="7" height="9" rx="1.5" />
+                            <rect x="3" y="16" width="7" height="5" rx="1.5" />
+                        </svg>
+                        <span>{{ item.title }}</span>
+                    </Link>
+                </li>
+            </ul>
+        </nav>
+
+        <div class="border-t border-zinc-200/80 p-3">
+            <a
+                href="https://laravel.com/rust/docs"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="mb-2 flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm text-zinc-600 transition hover:bg-zinc-200/70 hover:text-zinc-900"
+            >
+                <svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M12 6.042A8.967 8.967 0 0 0 6 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0 1 6 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 0 1 6-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0 0 18 18a8.967 8.967 0 0 0-6 2.292m0-14.25v14.25"
+                    />
+                </svg>
+                <span>Documentation</span>
+            </a>
+
+            <div
+                v-if="user"
+                class="flex items-center justify-between gap-2 rounded-lg border border-zinc-200/80 bg-white p-2.5"
+            >
+                <div class="flex min-w-0 items-center gap-2.5">
+                    <div
+                        class="flex size-8 shrink-0 items-center justify-center rounded-md bg-zinc-900 text-xs font-semibold text-white"
+                    >
+                        {{ userInitials }}
+                    </div>
+                    <div class="min-w-0">
+                        <p class="truncate text-xs font-semibold text-zinc-900">{{ user.name }}</p>
+                        <p class="truncate text-[11px] text-zinc-500">{{ user.email }}</p>
+                    </div>
+                </div>
+
+                <Link
+                    href="/logout"
+                    method="post"
+                    as="button"
+                    title="Log out"
+                    class="shrink-0 cursor-pointer rounded-md p-1.5 text-zinc-500 transition hover:bg-zinc-100 hover:text-zinc-900"
+                >
+                    <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <path
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            d="M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3h-6a2.25 2.25 0 0 0-2.25 2.25v13.5A2.25 2.25 0 0 0 7.5 21h6a2.25 2.25 0 0 0 2.25-2.25V15m3 0 3-3m0 0-3-3m3 3H9"
+                        />
+                    </svg>
+                </Link>
+            </div>
+        </div>
+    </aside>
+</template>
