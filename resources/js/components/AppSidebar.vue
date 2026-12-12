@@ -26,6 +26,10 @@ const mainNavItems: NavItem[] = [
         title: 'Countries',
         href: '/countries',
     },
+    {
+        title: 'Applications',
+        href: '/applications',
+    },
 ];
 
 const userInitials = computed(() => {
@@ -104,7 +108,7 @@ function isActive(href: string): boolean {
                             <rect x="3" y="16" width="7" height="5" rx="1.5" />
                         </svg>
                         <svg
-                            v-else
+                            v-else-if="item.href === '/countries'"
                             class="size-4 shrink-0"
                             viewBox="0 0 24 24"
                             fill="none"
@@ -116,6 +120,20 @@ function isActive(href: string): boolean {
                                 stroke-linecap="round"
                                 stroke-linejoin="round"
                                 d="M3.6 9h16.8M3.6 15h16.8M12 3a14.5 14.5 0 0 0 0 18M12 3a14.5 14.5 0 0 1 0 18"
+                            />
+                        </svg>
+                        <svg
+                            v-else
+                            class="size-4 shrink-0"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.8"
+                        >
+                            <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                d="M20.25 14.15v4.25c0 1.094-.787 2.036-1.872 2.18-2.087.277-4.216.42-6.378.42s-4.291-.143-6.378-.42c-1.085-.144-1.872-1.086-1.872-2.18v-4.25m16.5 0a2.18 2.18 0 0 0 .75-1.661V8.706c0-1.081-.768-2.015-1.837-2.175a48.114 48.114 0 0 0-3.413-.387m4.5 8.006c-.194.165-.42.295-.673.38A23.978 23.978 0 0 1 12 15.75c-2.648 0-5.195-.429-7.577-1.22a2.016 2.016 0 0 1-.673-.38m0 0A2.18 2.18 0 0 1 3 12.489V8.706c0-1.081.768-2.015 1.837-2.175a48.111 48.111 0 0 1 3.413-.387m7.5 0V5.25A2.25 2.25 0 0 0 13.5 3h-3a2.25 2.25 0 0 0-2.25 2.25v.894m7.5 0a48.667 48.667 0 0 0-7.5 0"
                             />
                         </svg>
                         <span>{{ item.title }}</span>
@@ -152,7 +170,9 @@ function isActive(href: string): boolean {
                         {{ userInitials }}
                     </div>
                     <div class="min-w-0">
-                        <p class="truncate text-xs font-semibold text-zinc-900">{{ user.name }}</p>
+                        <p class="truncate text-xs font-semibold text-zinc-900">
+                            {{ user.name }}
+                        </p>
                         <p class="truncate text-[11px] text-zinc-500">{{ user.email }}</p>
                     </div>
                 </div>

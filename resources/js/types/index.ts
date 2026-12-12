@@ -17,6 +17,44 @@ export interface NavItem {
     href: string;
 }
 
+export interface PaginationLink {
+    url: string | null;
+    label: string;
+    active: boolean;
+}
+
+export interface Paginated<T> {
+    data: T[];
+    links: PaginationLink[];
+    current_page: number;
+    last_page: number;
+    per_page: number;
+    from: number | null;
+    to: number | null;
+    total: number;
+}
+
+export type ApplicationStatusKey = 'pending' | 'processing' | 'approved' | 'rejected';
+
+export interface ApplicationItem {
+    id: number;
+    country_id: number;
+    company: string;
+    position: string;
+    currency: string | null;
+    salary: number | null;
+    salary_type: number;
+    job_type: number;
+    status: ApplicationStatusKey;
+    status_label: string;
+    pending: boolean;
+    processing: boolean;
+    approved: boolean;
+    rejected: boolean;
+    link: string;
+    applied_at: string;
+}
+
 export interface SharedProps {
     name: string;
     auth: {
