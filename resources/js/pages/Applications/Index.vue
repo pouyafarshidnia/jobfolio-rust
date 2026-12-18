@@ -5,6 +5,7 @@ import { computed, ref } from 'vue';
 import Pagination from '../../components/Pagination.vue';
 import AppLayout from '../../layouts/AppLayout.vue';
 import type { ApplicationItem, ApplicationStatusKey, BreadcrumbItem, Paginated } from '../../types';
+import Filters, { type ApplicationFilters, type StatusOption } from './Filters.vue';
 import Header, { type CurrencyOption, type DbCountryOption, type EnumOption } from './Header.vue';
 import Update from './Update.vue';
 
@@ -12,6 +13,8 @@ const props = defineProps<{
     applications: Paginated<ApplicationItem>;
     countries: DbCountryOption[];
     currencies: CurrencyOption[];
+    statuses: StatusOption[];
+    filters: ApplicationFilters;
     salaryTypes: EnumOption[];
     jobTypes: EnumOption[];
 }>();
@@ -90,6 +93,24 @@ function rowNumber(index: number): number {
     return (props.applications.from ?? 1) + index;
 }
 
+type LinkType = 'linkedin' | 'gmail' | 'url' | 'none';
+
+function getLinkType(link: string): LinkType {
+    const value = link?.trim().toLowerCase() ?? '';
+    if (!value) return 'none';
+    if (value.includes('gmail') || value.includes('mail.google')) return 'gmail';
+    if (
+        value.includes('linkedin') ||
+        value.includes('linkeidn') ||
+        value.includes('easy apply') ||
+        value.includes('easy epply') ||
+        value.includes('east apply')
+    ) {
+        return 'linkedin';
+    }
+    return 'url';
+}
+
 function getStatusMeta(status: ApplicationStatusKey) {
     return (
         STATUS_META[status] ?? {
@@ -107,6 +128,8 @@ function getStatusMeta(status: ApplicationStatusKey) {
         <template #header-actions>
             <Header :countries="countries" :currencies="currencies" :salary-types="salaryTypes" :job-types="jobTypes" />
         </template>
+
+        <Filters :filters="filters" :countries="countries" :statuses="statuses" />
 
         <div
             v-if="applications.data.length === 0"
@@ -144,7 +167,7 @@ function getStatusMeta(status: ApplicationStatusKey) {
                             </td>
                             <td class="whitespace-nowrap px-5 py-3.5 font-medium text-zinc-900">
                                 <a
-                                    v-if="application.link"
+                                    v-if="getLinkType(application.link) === 'url'"
                                     :href="application.link"
                                     target="_blank"
                                     rel="noopener noreferrer"
@@ -165,6 +188,38 @@ function getStatusMeta(status: ApplicationStatusKey) {
                                         />
                                     </svg>
                                 </a>
+                                <span
+                                    v-else-if="getLinkType(application.link) === 'linkedin'"
+                                    class="inline-flex items-center gap-1.5"
+                                    :title="application.link"
+                                >
+                                    <span>{{ application.company }}</span>
+                                    <svg
+                                        class="size-3.5 shrink-0 text-[#0A66C2]"
+                                        viewBox="0 0 24 24"
+                                        fill="currentColor"
+                                    >
+                                        <path
+                                            d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77Z"
+                                        />
+                                    </svg>
+                                </span>
+                                <span
+                                    v-else-if="getLinkType(application.link) === 'gmail'"
+                                    class="inline-flex items-center gap-1.5"
+                                    :title="application.link"
+                                >
+                                    <span>{{ application.company }}</span>
+                                    <svg
+                                        class="size-3.5 shrink-0 text-[#EA4335]"
+                                        viewBox="0 0 24 24"
+                                        fill="currentColor"
+                                    >
+                                        <path
+                                            d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2Zm0 4-8 5-8-5V6l8 5 8-5v2Z"
+                                        />
+                                    </svg>
+                                </span>
                                 <span v-else>{{ application.company }}</span>
                             </td>
 

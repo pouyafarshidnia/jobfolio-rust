@@ -4,8 +4,35 @@ use laravel::prelude::*;
 use laravel::time::civil::Date;
 
 use crate::actions::applications::{CreateApplication, UpdateApplication};
+use crate::filters;
 use crate::http::resources::ApplicationResource;
-use crate::models::{Application, Country, Currency, JobType, SalaryType, User};
+use crate::models::{Application, ApplicationStatus, Country, Currency, JobType, SalaryType, User};
+
+#[derive(serde::Serialize)]
+struct StatusOption {
+    value: &'static str,
+    label: &'static str,
+}
+
+#[laravel::query]
+#[derive(serde::Serialize)]
+pub struct ApplicationFilterQuery {
+    pub search: Option<String>,
+    pub status: Option<String>,
+    pub country_id: Option<i64>,
+    pub applied_at: Option<Date>,
+    #[default = 10]
+    pub per_page: u16,
+}
+
+impl ApplicationFilterQuery {
+    fn per_page(&self) -> u64 {
+        match self.per_page {
+            10 | 25 | 50 | 100 | 500 => self.per_page as u64,
+            _ => 10,
+        }
+    }
+}
 
 #[derive(serde::Serialize)]
 struct EnumOption {
@@ -39,7 +66,7 @@ pub struct StoreApplication {
     pub position: String,
     pub currency: Option<Currency>,
     #[validate(min_value(0))]
-    pub salary: Option<i16>,
+    pub salary: Option<i32>,
     #[validate(required)]
     pub salary_type: i8,
     #[validate(required)]
@@ -50,13 +77,29 @@ pub struct StoreApplication {
     pub applied_at: Date,
 }
 
-pub async fn index() -> laravel::Result<Page> {
-    let applications = Application::query()
+pub async fn index(Query(filters): Query<ApplicationFilterQuery>) -> laravel::Result<Page> {
+    let mut query = Application::query();
+    for filter in filters::applications::collect(&filters) {
+        if let Some(condition) = filter.condition() {
+            query = query.filter(condition);
+        }
+    }
+
+    let applications = query
         .order_by(Application::applied_at.desc())
         .order_by(Application::id.desc())
-        .paginate(10)
+        .paginate(filters.per_page())
         .await?
+        .appends(&filters)
         .map(ApplicationResource::from);
+
+    let statuses: Vec<StatusOption> = ApplicationStatus::all()
+        .iter()
+        .map(|status| StatusOption {
+            value: status.key(),
+            label: status.label(),
+        })
+        .collect();
 
     let countries: Vec<DbCountryOption> = Country::query()
         .order_by(Country::name.asc())
@@ -116,6 +159,8 @@ pub async fn index() -> laravel::Result<Page> {
             applications,
             countries,
             currencies,
+            statuses,
+            filters,
             salaryTypes => salary_types,
             jobTypes => job_types,
         },

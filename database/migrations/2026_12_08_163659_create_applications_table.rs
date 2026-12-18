@@ -9,7 +9,7 @@ pub async fn migrate(tx: &mut Transaction<'_>) -> laravel::Result<()> {
             table.string("company");
             table.string("position");
             table.string("currency").nullable();
-            table.small_integer("salary").nullable();
+            table.integer("salary").nullable();
             table.tiny_integer("salary_type");
             table.tiny_integer("job_type");
             table.string("link");

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
-import { ref } from 'vue';
+import { onMounted, ref, watch } from 'vue';
 
 import AppSidebar from '../components/AppSidebar.vue';
 import type { BreadcrumbItem } from '../types';
@@ -14,12 +14,25 @@ withDefaults(
     },
 );
 
+const SIDEBAR_STORAGE_KEY = 'sidebar_collapsed';
+
 const sidebarOpen = ref(false);
+const sidebarCollapsed = ref(false);
+
+onMounted(() => {
+    sidebarCollapsed.value = localStorage.getItem(SIDEBAR_STORAGE_KEY) === 'true';
+});
+
+watch(sidebarCollapsed, (collapsed) => {
+    if (typeof window !== 'undefined') {
+        localStorage.setItem(SIDEBAR_STORAGE_KEY, String(collapsed));
+    }
+});
 </script>
 
 <template>
     <div class="flex min-h-screen bg-white text-zinc-900">
-        <AppSidebar :open="sidebarOpen" @close="sidebarOpen = false" />
+        <AppSidebar :open="sidebarOpen" :collapsed="sidebarCollapsed" @close="sidebarOpen = false" />
 
         <div class="flex min-w-0 flex-1 flex-col">
             <header
@@ -37,6 +50,19 @@ const sidebarOpen = ref(false);
                             stroke-linejoin="round"
                             d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"
                         />
+                    </svg>
+                </button>
+
+                <button
+                    type="button"
+                    class="hidden cursor-pointer rounded-md p-1.5 text-zinc-500 transition hover:bg-zinc-100 hover:text-zinc-900 lg:inline-flex"
+                    :aria-label="sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'"
+                    :title="sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'"
+                    @click="sidebarCollapsed = !sidebarCollapsed"
+                >
+                    <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <rect x="3" y="4" width="18" height="16" rx="2" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 4v16" />
                     </svg>
                 </button>
 

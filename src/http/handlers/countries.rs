@@ -25,9 +25,8 @@ pub async fn index() -> laravel::Result<Page> {
     ))
 }
 
-pub async fn store(add_country: Inject<AddCountry>,Valid(form): Valid<StoreCountry>) -> laravel::Result<Redirect> {
+pub async fn store(add_country: Inject<AddCountry>, Valid(form): Valid<StoreCountry>) -> laravel::Result<Redirect> {
     add_country.handle(form.flag).await?;
 
     Ok(Redirect::back())
 }
-

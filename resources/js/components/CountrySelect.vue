@@ -13,16 +13,19 @@ const props = withDefaults(
         options: CountryOption[];
         placeholder?: string;
         hasError?: boolean;
+        clearable?: boolean;
     }>(),
     {
         placeholder: 'Select a country...',
         hasError: false,
+        clearable: false,
     },
 );
 
 const emit = defineEmits<{
     'update:modelValue': [value: string];
     select: [option: CountryOption];
+    clear: [];
 }>();
 
 const open = ref(false);
@@ -53,6 +56,12 @@ async function toggle() {
 function choose(option: CountryOption) {
     emit('update:modelValue', option.code);
     emit('select', option);
+    open.value = false;
+}
+
+function clearSelection() {
+    emit('update:modelValue', '');
+    emit('clear');
     open.value = false;
 }
 
@@ -89,15 +98,28 @@ onUnmounted(() => {
             </span>
             <span v-else class="text-zinc-400">{{ placeholder }}</span>
 
-            <svg
-                :class="['size-4 shrink-0 text-zinc-400 transition-transform', open ? 'rotate-180' : '']"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-            >
-                <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
-            </svg>
+            <span class="flex shrink-0 items-center gap-1">
+                <span
+                    v-if="clearable && selectedOption"
+                    role="button"
+                    aria-label="Clear country"
+                    class="rounded p-0.5 text-zinc-400 transition hover:bg-zinc-100 hover:text-zinc-700"
+                    @click.stop="clearSelection"
+                >
+                    <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12" />
+                    </svg>
+                </span>
+                <svg
+                    :class="['size-4 shrink-0 text-zinc-400 transition-transform', open ? 'rotate-180' : '']"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                >
+                    <path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5" />
+                </svg>
+            </span>
         </button>
 
         <Transition

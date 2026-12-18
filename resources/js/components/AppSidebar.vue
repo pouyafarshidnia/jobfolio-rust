@@ -5,9 +5,15 @@ import { computed } from 'vue';
 import laravel from '../../images/laravel.svg';
 import type { NavItem, SharedProps } from '../types';
 
-defineProps<{
-    open: boolean;
-}>();
+withDefaults(
+    defineProps<{
+        open: boolean;
+        collapsed?: boolean;
+    }>(),
+    {
+        collapsed: false,
+    },
+);
 
 const emit = defineEmits<{
     close: [];
@@ -52,20 +58,27 @@ function isActive(href: string): boolean {
 
     <aside
         :class="[
-            'fixed inset-y-0 left-0 z-40 flex w-64 shrink-0 flex-col border-r border-zinc-200 bg-zinc-50/95 backdrop-blur-md transition-transform duration-200 lg:static lg:translate-x-0',
+            'fixed inset-y-0 left-0 z-40 flex shrink-0 flex-col border-r border-zinc-200 bg-zinc-50/95 backdrop-blur-md transition-all duration-200 lg:static lg:translate-x-0',
             open ? 'translate-x-0' : '-translate-x-full',
+            collapsed ? 'w-64 lg:w-16' : 'w-64',
         ]"
     >
-        <div class="flex h-14 items-center justify-between border-b border-zinc-200/80 px-4">
+        <div
+            :class="[
+                'flex h-14 items-center border-b border-zinc-200/80',
+                collapsed ? 'justify-between px-4 lg:justify-center lg:px-2' : 'justify-between px-4',
+            ]"
+        >
             <Link
                 href="/dashboard"
+                :title="appName"
                 class="flex items-center gap-2.5 text-sm font-semibold text-zinc-900"
                 @click="emit('close')"
             >
-                <span class="flex size-8 items-center justify-center rounded-lg bg-zinc-900 p-1.5">
+                <span class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-zinc-900 p-1.5">
                     <img :src="laravel" alt="Laravel" class="size-full brightness-0 invert" />
                 </span>
-                <span class="truncate">{{ appName }}</span>
+                <span :class="['truncate', collapsed ? 'lg:hidden' : '']">{{ appName }}</span>
             </Link>
 
             <button
@@ -81,13 +94,22 @@ function isActive(href: string): boolean {
         </div>
 
         <nav class="flex-1 overflow-y-auto px-3 py-4">
-            <p class="px-2.5 pb-2 text-[11px] font-medium uppercase tracking-wider text-zinc-400">Platform</p>
+            <p
+                :class="[
+                    'px-2.5 pb-2 text-[11px] font-medium uppercase tracking-wider text-zinc-400',
+                    collapsed ? 'lg:hidden' : '',
+                ]"
+            >
+                Platform
+            </p>
             <ul class="flex flex-col gap-1">
                 <li v-for="item in mainNavItems" :key="item.href">
                     <Link
                         :href="item.href"
+                        :title="collapsed ? item.title : undefined"
                         :class="[
                             'flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium transition',
+                            collapsed ? 'lg:justify-center lg:px-2' : '',
                             isActive(item.href)
                                 ? 'bg-zinc-900 text-white shadow-xs'
                                 : 'text-zinc-600 hover:bg-zinc-200/70 hover:text-zinc-900',
@@ -136,7 +158,7 @@ function isActive(href: string): boolean {
                                 d="M20.25 14.15v4.25c0 1.094-.787 2.036-1.872 2.18-2.087.277-4.216.42-6.378.42s-4.291-.143-6.378-.42c-1.085-.144-1.872-1.086-1.872-2.18v-4.25m16.5 0a2.18 2.18 0 0 0 .75-1.661V8.706c0-1.081-.768-2.015-1.837-2.175a48.114 48.114 0 0 0-3.413-.387m4.5 8.006c-.194.165-.42.295-.673.38A23.978 23.978 0 0 1 12 15.75c-2.648 0-5.195-.429-7.577-1.22a2.016 2.016 0 0 1-.673-.38m0 0A2.18 2.18 0 0 1 3 12.489V8.706c0-1.081.768-2.015 1.837-2.175a48.111 48.111 0 0 1 3.413-.387m7.5 0V5.25A2.25 2.25 0 0 0 13.5 3h-3a2.25 2.25 0 0 0-2.25 2.25v.894m7.5 0a48.667 48.667 0 0 0-7.5 0"
                             />
                         </svg>
-                        <span>{{ item.title }}</span>
+                        <span :class="collapsed ? 'lg:hidden' : ''">{{ item.title }}</span>
                     </Link>
                 </li>
             </ul>
@@ -147,7 +169,11 @@ function isActive(href: string): boolean {
                 href="https://laravel.com/rust/docs"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="mb-2 flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm text-zinc-600 transition hover:bg-zinc-200/70 hover:text-zinc-900"
+                :title="collapsed ? 'Documentation' : undefined"
+                :class="[
+                    'mb-2 flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm text-zinc-600 transition hover:bg-zinc-200/70 hover:text-zinc-900',
+                    collapsed ? 'lg:justify-center lg:px-2' : '',
+                ]"
             >
                 <svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
                     <path
@@ -156,23 +182,24 @@ function isActive(href: string): boolean {
                         d="M12 6.042A8.967 8.967 0 0 0 6 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 0 1 6 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 0 1 6-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0 0 18 18a8.967 8.967 0 0 0-6 2.292m0-14.25v14.25"
                     />
                 </svg>
-                <span>Documentation</span>
+                <span :class="collapsed ? 'lg:hidden' : ''">Documentation</span>
             </a>
 
             <div
                 v-if="user"
-                class="flex items-center justify-between gap-2 rounded-lg border border-zinc-200/80 bg-white p-2.5"
+                :class="[
+                    'flex items-center justify-between gap-2 rounded-lg border border-zinc-200/80 bg-white p-2.5',
+                    collapsed ? 'lg:justify-center lg:p-1.5' : '',
+                ]"
             >
-                <div class="flex min-w-0 items-center gap-2.5">
+                <div :class="['flex min-w-0 items-center gap-2.5', collapsed ? 'lg:hidden' : '']">
                     <div
                         class="flex size-8 shrink-0 items-center justify-center rounded-md bg-zinc-900 text-xs font-semibold text-white"
                     >
                         {{ userInitials }}
                     </div>
                     <div class="min-w-0">
-                        <p class="truncate text-xs font-semibold text-zinc-900">
-                            {{ user.name }}
-                        </p>
+                        <p class="truncate text-xs font-semibold text-zinc-900">{{ user.name }}</p>
                         <p class="truncate text-[11px] text-zinc-500">{{ user.email }}</p>
                     </div>
                 </div>

@@ -12,11 +12,7 @@ async fn update_application() -> laravel::Result<UpdateApplication> {
 }
 
 impl UpdateApplication {
-    pub async fn handle(
-        &self,
-        mut application: Application,
-        input: StoreApplication,
-    ) -> laravel::Result<()> {
+    pub async fn handle(&self, mut application: Application, input: StoreApplication) -> laravel::Result<()> {
         let applied_at = input.applied_at.at(0, 0, 0, 0).in_tz("UTC")?;
         let salary_type = SalaryType::try_from(input.salary_type).map_err(laravel::Error::msg)?;
         let job_type = JobType::try_from(input.job_type).map_err(laravel::Error::msg)?;

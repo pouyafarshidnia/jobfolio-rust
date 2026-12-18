@@ -9,7 +9,7 @@ pub struct ApplicationResource {
     pub company: String,
     pub position: String,
     pub currency: Option<Currency>,
-    pub salary: Option<i16>,
+    pub salary: Option<i32>,
     pub salary_type: i8,
     pub job_type: i8,
     pub link: String,

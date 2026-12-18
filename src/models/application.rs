@@ -149,12 +149,26 @@ impl Currency {
 }
 
 impl ApplicationStatus {
+    pub const fn all() -> &'static [Self] {
+        &[Self::Pending, Self::Processing, Self::Approved, Self::Rejected]
+    }
+
     pub const fn key(self) -> &'static str {
         match self {
             Self::Pending => "pending",
             Self::Processing => "processing",
             Self::Approved => "approved",
             Self::Rejected => "rejected",
+        }
+    }
+
+    pub fn from_key(key: &str) -> Option<Self> {
+        match key {
+            "pending" => Some(Self::Pending),
+            "processing" => Some(Self::Processing),
+            "approved" => Some(Self::Approved),
+            "rejected" => Some(Self::Rejected),
+            _ => None,
         }
     }
 }
@@ -167,7 +181,7 @@ pub struct Application {
     pub company: String,
     pub position: String,
     pub currency: Option<Currency>,
-    pub salary: Option<i16>,
+    pub salary: Option<i32>,
     pub salary_type: SalaryType,
     pub job_type: JobType,
     pub link: String,
@@ -197,7 +211,6 @@ impl Application {
         Ok(())
     }
 }
-
 
 #[factory(Application)]
 pub struct ApplicationFactory;

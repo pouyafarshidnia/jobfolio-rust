@@ -48,7 +48,11 @@ pub async fn show_register() -> Page {
     inertia::render("auth/Register", props! {})
 }
 
-pub async fn register( auth: Auth<User>,create_user: Inject<CreateUser>,Valid(form): Valid<Register>) -> laravel::Result<Redirect> {
+pub async fn register(
+    auth: Auth<User>,
+    create_user: Inject<CreateUser>,
+    Valid(form): Valid<Register>,
+) -> laravel::Result<Redirect> {
     let user = create_user.handle(form).await?;
 
     auth.login(&user).await?;
